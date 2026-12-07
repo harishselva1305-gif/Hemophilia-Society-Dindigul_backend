@@ -1,0 +1,308 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+}
+
+enum MembershipStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DonationStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  PENDING_VERIFICATION
+  REFUNDED
+}
+
+enum PaymentMethod {
+  RAZORPAY
+  UPI_INTENT
+  STATIC_UPI
+}
+
+enum EventStatus {
+  UPCOMING
+  COMPLETED
+}
+
+model Role {
+  id        String   @id @default(cuid())
+  name      UserRole @unique
+  users     User[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("roles")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  name         String
+  roleId       String     @map("role_id")
+  role         Role       @relation(fields: [roleId], references: [id])
+  isActive     Boolean    @default(true) @map("is_active")
+  auditLogs    AuditLog[]
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model MembershipType {
+  id            String   @id @default(cuid())
+  nameEn        String   @map("name_en")
+  nameTa        String   @map("name_ta")
+  descriptionEn String?  @map("description_en") @db.Text
+  descriptionTa String?  @map("description_ta") @db.Text
+  isActive      Boolean  @default(true) @map("is_active")
+  sortOrder     Int      @default(0) @map("sort_order")
+  members       Member[]
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("membership_types")
+}
+
+model Member {
+  id               String           @id @default(cuid())
+  referenceNumber  String           @unique @map("reference_number")
+  fullName         String           @map("full_name")
+  email            String
+  mobile           String
+  address          String           @db.Text
+  dateOfBirth      DateTime?        @map("date_of_birth") @db.Date
+  membershipTypeId String           @map("membership_type_id")
+  membershipType   MembershipType   @relation(fields: [membershipTypeId], references: [id])
+  additionalInfo   String?          @map("additional_info") @db.Text
+  consent          Boolean
+  status           MembershipStatus @default(PENDING)
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([email])
+  @@index([mobile])
+  @@index([createdAt])
+  @@map("members")
+}
+
+model Donation {
+  id                String               @id @default(cuid())
+  referenceNumber   String               @unique @map("reference_number")
+  receiptNumber     String?              @unique @map("receipt_number")
+  accessToken       String               @unique @map("access_token")
+  amountPaise       Int                  @map("amount_paise")
+  donorName         String               @map("donor_name")
+  email             String
+  mobile            String
+  message           String?              @db.Text
+  isAnonymous       Boolean              @default(false) @map("is_anonymous")
+  status            DonationStatus       @default(PENDING)
+  paymentMethod     PaymentMethod        @map("payment_method")
+  upiTransactionRef String?              @map("upi_transaction_ref")
+  verifiedById      String?              @map("verified_by_id")
+  verifiedAt        DateTime?            @map("verified_at")
+  transactions      PaymentTransaction[]
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@map("donations")
+}
+
+model PaymentTransaction {
+  id               String   @id @default(cuid())
+  donationId       String   @map("donation_id")
+  donation         Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  gateway          String
+  gatewayOrderId   String?  @unique @map("gateway_order_id")
+  gatewayPaymentId String?  @unique @map("gateway_payment_id")
+  gatewaySignature String?  @map("gateway_signature")
+  qrCodeId         String?  @map("qr_code_id")
+  qrImageUrl       String?  @map("qr_image_url") @db.Text
+  status           String
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([donationId])
+  @@map("payment_transactions")
+}
+
+model PaymentWebhookEvent {
+  id          String    @id @default(cuid())
+  eventId     String    @unique @map("event_id")
+  eventType   String    @map("event_type")
+  payload     Json
+  processedAt DateTime? @map("processed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([eventType])
+  @@map("payment_webhook_events")
+}
+
+model Event {
+  id            String         @id @default(cuid())
+  titleEn       String         @map("title_en")
+  titleTa       String         @map("title_ta")
+  descriptionEn String         @map("description_en") @db.Text
+  descriptionTa String         @map("description_ta") @db.Text
+  locationEn    String         @map("location_en")
+  locationTa    String         @map("location_ta")
+  eventDate     DateTime       @map("event_date")
+  imageUrl      String?        @map("image_url")
+  status        EventStatus    @default(UPCOMING)
+  isPublished   Boolean        @default(false) @map("is_published")
+  images        GalleryImage[]
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  @@index([isPublished, eventDate])
+  @@index([status])
+  @@map("events")
+}
+
+model GalleryCategory {
+  id        String         @id @default(cuid())
+  nameEn    String         @map("name_en")
+  nameTa    String         @map("name_ta")
+  slug      String         @unique
+  sortOrder Int            @default(0) @map("sort_order")
+  images    GalleryImage[]
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@map("gallery_categories")
+}
+
+model GalleryImage {
+  id            String          @id @default(cuid())
+  categoryId    String          @map("category_id")
+  category      GalleryCategory @relation(fields: [categoryId], references: [id])
+  eventId       String?         @map("event_id")
+  event         Event?          @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  titleEn       String          @map("title_en")
+  titleTa       String          @map("title_ta")
+  descriptionEn String?         @map("description_en") @db.Text
+  descriptionTa String?         @map("description_ta") @db.Text
+  imageUrl      String          @map("image_url")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  @@index([categoryId])
+  @@index([eventId])
+  @@map("gallery_images")
+}
+
+model Service {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  titleEn       String   @map("title_en")
+  titleTa       String   @map("title_ta")
+  descriptionEn String   @map("description_en") @db.Text
+  descriptionTa String   @map("description_ta") @db.Text
+  icon          String   @default("heart-pulse")
+  sortOrder     Int      @default(0) @map("sort_order")
+  isPublished   Boolean  @default(true) @map("is_published")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("services")
+}
+
+model Page {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  titleEn   String   @map("title_en")
+  titleTa   String   @map("title_ta")
+  bodyEn    String   @map("body_en") @db.Text
+  bodyTa    String   @map("body_ta") @db.Text
+  extra     Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("pages")
+}
+
+model Announcement {
+  id          String    @id @default(cuid())
+  titleEn     String    @map("title_en")
+  titleTa     String    @map("title_ta")
+  bodyEn      String    @map("body_en") @db.Text
+  bodyTa      String    @map("body_ta") @db.Text
+  isPublished Boolean   @default(false) @map("is_published")
+  publishedAt DateTime? @map("published_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([isPublished, publishedAt])
+  @@map("announcements")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  mobile    String?
+  subject   String
+  message   String   @db.Text
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isRead, createdAt])
+  @@map("contact_messages")
+}
+
+model AdminSetting {
+  id               String   @id @default("default")
+  orgNameEn        String   @map("org_name_en")
+  orgNameTa        String   @map("org_name_ta")
+  taglineEn        String   @map("tagline_en")
+  taglineTa        String   @map("tagline_ta")
+  phone            String   @default("")
+  email            String   @default("")
+  addressEn        String   @map("address_en") @db.Text
+  addressTa        String   @map("address_ta") @db.Text
+  mapEmbedUrl      String   @map("map_embed_url") @db.Text
+  upiId            String   @default("") @map("upi_id")
+  staticQrImageUrl String   @default("") @map("static_qr_image_url")
+  facebookUrl      String   @default("") @map("facebook_url")
+  instagramUrl     String   @default("") @map("instagram_url")
+  youtubeUrl       String   @default("") @map("youtube_url")
+  twitterUrl       String   @default("") @map("twitter_url")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("admin_settings")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
