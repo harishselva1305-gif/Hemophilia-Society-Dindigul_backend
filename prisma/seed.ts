@@ -71,13 +71,17 @@ async function main() {
 
   const aboutExtra = {
     historyEn:
-      "Hemophilia Society Dindigul brings together people with hemophilia, their families, and local supporters in Dindigul district. Add the founding story here after the society confirms the dates and milestones.",
+      "Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with Hemophilia and other bleeding disorders.",
     historyTa:
-      "ஹீமோபிலியா சங்கம் திண்டுக்கல், திண்டுக்கல் மாவட்டத்தில் ஹீமோபிலியா உள்ளவர்களையும் அவர்களின் குடும்பங்களையும் உள்ளூர் ஆதரவாளர்களையும் இணைக்கிறது. தொடக்க ஆண்டு மற்றும் முக்கிய நிகழ்வுகளை சங்கம் உறுதிசெய்த பிறகு இங்கே சேர்க்கவும்.",
-    missionEn: "To help people with hemophilia in Dindigul live with dignity, care, and community support.",
-    missionTa: "திண்டுக்கல்லில் ஹீமோபிலியா உள்ளவர்கள் கண்ணியத்துடனும் பராமரிப்புடனும் சமூக ஆதரவுடனும் வாழ உதவுவது.",
-    visionEn: "A district where every person with hemophilia can reach treatment, information, and opportunity.",
-    visionTa: "ஹீமோபிலியா உள்ள ஒவ்வொருவரும் சிகிச்சை, தகவல் மற்றும் வாய்ப்பை அடையும் ஒரு மாவட்டம்.",
+      "Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with Hemophilia and other bleeding disorders.",
+    missionEn:
+      "To ensure that every individual affected by Hemophilia has access to timely medical care, proper guidance and necessary support.",
+    missionTa:
+      "To ensure that every individual affected by Hemophilia has access to timely medical care, proper guidance and necessary support.",
+    visionEn:
+      "To build a society where Hemophilia is never a barrier to education, employment, healthcare or personal development.",
+    visionTa:
+      "To build a society where Hemophilia is never a barrier to education, employment, healthcare or personal development.",
     objectivesEn: [
       "Guide families toward appropriate medical care.",
       "Hold awareness programmes and health camps.",
@@ -116,9 +120,215 @@ async function main() {
   await upsertPage(
     "about",
     "About us",
-    "எங்களைப் பற்றி",
-    "Hemophilia Society Dindigul is a community organisation for people affected by hemophilia in Dindigul. This introduction can be edited by the society.",
-    "ஹீமோபிலியா சங்கம் திண்டுக்கல், திண்டுக்கல்லில் ஹீமோபிலியாவால் பாதிக்கப்பட்டவர்களுக்கான சமூக அமைப்பு. இந்த அறிமுகத்தை சங்கம் திருத்தலாம்.",
+    "About us",
+    `ABOUT US
+
+HEMOPHILIA SOCIETY DINDIGUL (HSD)
+
+Empowering Lives. Promoting Hope. Building a Better Future.
+
+Who We Are
+
+Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with Hemophilia and other bleeding disorders.
+
+For many years, individuals affected by Hemophilia in Dindigul district faced significant challenges in accessing timely and appropriate medical treatment. Many were forced to travel hundreds of kilometres to neighbouring districts for treatment, often experiencing severe pain, physical difficulties and financial hardships. Delays in receiving essential medical care, particularly during emergencies, posed serious risks to their health and well-being.
+
+Recognizing these challenges and understanding the urgent need for local support, a Hemophilia Support Group was established in 2019 under the leadership of Mr. A. Kaviyarasan, B.Sc., with a vision to ensure that no person affected by Hemophilia should be left without proper medical guidance and support.
+
+With continued dedication and collective efforts, the group was officially registered under the Government of Tamil Nadu in 2023 and evolved into Hemophilia Society Dindigul (HSD).
+
+Today, the Society continues to work towards ensuring timely medical assistance, creating awareness, promoting education and empowering individuals affected by Hemophilia to lead healthier, more independent and dignified lives.
+
+Our Mission
+
+To ensure that every individual affected by Hemophilia has access to timely medical care, proper guidance and necessary support.
+
+We strive to promote awareness, support educational opportunities, facilitate emergency medical assistance and create an inclusive environment where individuals can pursue their goals without being limited by their condition.
+
+Our Vision
+
+To build a society where Hemophilia is never a barrier to education, employment, healthcare or personal development.
+
+We envision a future where every person affected by Hemophilia enjoys equal opportunities, access to quality healthcare, social acceptance and the confidence to live an independent and dignified life.
+
+Our Objectives
+
+• To promote awareness about Hemophilia and other bleeding disorders.
+• To facilitate timely access to appropriate medical treatment.
+• To support patients and their families through guidance and awareness programmes.
+• To encourage education and provide scholarship assistance to deserving students.
+• To coordinate emergency medical and financial assistance whenever possible.
+• To advocate for better healthcare facilities and uninterrupted availability of essential clotting factor medicines.
+• To promote social inclusion, equal opportunities and self-confidence among affected individuals.
+
+Our Activities & Services
+
+1. Medical Guidance & Support
+Facilitating access to appropriate medical facilities, treatment guidance and support during medical emergencies.
+
+2. Monthly Awareness Meetings
+Conducting regular meetings to educate members about Hemophilia, treatment options, preventive care and healthcare developments.
+
+3. Educational Support & Scholarships
+Encouraging students affected by Hemophilia through scholarships and educational assistance to help them continue their studies without interruption.
+
+4. Emergency Medical Assistance
+Coordinating support for urgent medical needs and unexpected healthcare expenses to help patients and their families during difficult times.
+
+5. Family & Community Support
+Strengthening the support network among patients and families through counselling guidance, awareness and community participation.
+
+Our Journey
+
+2019 – The Beginning
+A Hemophilia Support Group was established under the leadership of Mr. A. Kaviyarasan, B.Sc., to address the healthcare challenges faced by people with Hemophilia in Dindigul district.
+
+2023 – Official Registration
+The organization was officially registered under the Government of Tamil Nadu as Hemophilia Society Dindigul.
+
+Continuous Community Service
+Regular awareness programmes, educational assistance, medical guidance and various welfare initiatives have been carried out for the benefit of members.
+
+Today – A Stronger Support Network
+With 70 members, the Society continues its mission of improving healthcare access, promoting awareness and creating better opportunities for people affected by Hemophilia.
+
+Our Leadership – Committee Members
+
+• Mr. A. Kaviyarasan
+• Mrs. G. Parameswari
+• Mr. M. Pravin Selva Prabhu
+• Mr. P. Ayyanar
+• Mr. M. James John Paul
+• Mr. T. Praveen
+• Mr. R. Karthikeyan
+• Dr. T. Kasiviswanathan, Hematologist
+
+Our Strength
+
+2019 – Year of Establishment
+2023 – Year of Official Registration
+70+ – Registered Members
+Ongoing – Community Welfare Initiatives
+
+Join Hands With Us
+
+We believe that Hemophilia should never define a person's future or limit their dreams.
+
+With timely treatment, proper guidance, educational opportunities and community support, individuals affected by Hemophilia can lead fulfilling, confident and independent lives.
+
+Hemophilia Society Dindigul remains committed to making this vision a reality through collective efforts, compassion and dedicated community service.
+
+We invite individuals, healthcare professionals, institutions, philanthropists, corporate organizations and well-wishers to join hands with us in this mission.
+
+Together, we can make a difference. Together, we can build a better future.
+
+HEMOPHILIA SOCIETY DINDIGUL
+Care. Support. Empowerment.
+Every Life Matters. Every Effort Counts.`,
+    `ABOUT US
+
+HEMOPHILIA SOCIETY DINDIGUL (HSD)
+
+Empowering Lives. Promoting Hope. Building a Better Future.
+
+Who We Are
+
+Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with Hemophilia and other bleeding disorders.
+
+For many years, individuals affected by Hemophilia in Dindigul district faced significant challenges in accessing timely and appropriate medical treatment. Many were forced to travel hundreds of kilometres to neighbouring districts for treatment, often experiencing severe pain, physical difficulties and financial hardships. Delays in receiving essential medical care, particularly during emergencies, posed serious risks to their health and well-being.
+
+Recognizing these challenges and understanding the urgent need for local support, a Hemophilia Support Group was established in 2019 under the leadership of Mr. A. Kaviyarasan, B.Sc., with a vision to ensure that no person affected by Hemophilia should be left without proper medical guidance and support.
+
+With continued dedication and collective efforts, the group was officially registered under the Government of Tamil Nadu in 2023 and evolved into Hemophilia Society Dindigul (HSD).
+
+Today, the Society continues to work towards ensuring timely medical assistance, creating awareness, promoting education and empowering individuals affected by Hemophilia to lead healthier, more independent and dignified lives.
+
+Our Mission
+
+To ensure that every individual affected by Hemophilia has access to timely medical care, proper guidance and necessary support.
+
+We strive to promote awareness, support educational opportunities, facilitate emergency medical assistance and create an inclusive environment where individuals can pursue their goals without being limited by their condition.
+
+Our Vision
+
+To build a society where Hemophilia is never a barrier to education, employment, healthcare or personal development.
+
+We envision a future where every person affected by Hemophilia enjoys equal opportunities, access to quality healthcare, social acceptance and the confidence to live an independent and dignified life.
+
+Our Objectives
+
+• To promote awareness about Hemophilia and other bleeding disorders.
+• To facilitate timely access to appropriate medical treatment.
+• To support patients and their families through guidance and awareness programmes.
+• To encourage education and provide scholarship assistance to deserving students.
+• To coordinate emergency medical and financial assistance whenever possible.
+• To advocate for better healthcare facilities and uninterrupted availability of essential clotting factor medicines.
+• To promote social inclusion, equal opportunities and self-confidence among affected individuals.
+
+Our Activities & Services
+
+1. Medical Guidance & Support
+Facilitating access to appropriate medical facilities, treatment guidance and support during medical emergencies.
+
+2. Monthly Awareness Meetings
+Conducting regular meetings to educate members about Hemophilia, treatment options, preventive care and healthcare developments.
+
+3. Educational Support & Scholarships
+Encouraging students affected by Hemophilia through scholarships and educational assistance to help them continue their studies without interruption.
+
+4. Emergency Medical Assistance
+Coordinating support for urgent medical needs and unexpected healthcare expenses to help patients and their families during difficult times.
+
+5. Family & Community Support
+Strengthening the support network among patients and families through counselling guidance, awareness and community participation.
+
+Our Journey
+
+2019 – The Beginning
+A Hemophilia Support Group was established under the leadership of Mr. A. Kaviyarasan, B.Sc., to address the healthcare challenges faced by people with Hemophilia in Dindigul district.
+
+2023 – Official Registration
+The organization was officially registered under the Government of Tamil Nadu as Hemophilia Society Dindigul.
+
+Continuous Community Service
+Regular awareness programmes, educational assistance, medical guidance and various welfare initiatives have been carried out for the benefit of members.
+
+Today – A Stronger Support Network
+With 70 members, the Society continues its mission of improving healthcare access, promoting awareness and creating better opportunities for people affected by Hemophilia.
+
+Our Leadership – Committee Members
+
+• Mr. A. Kaviyarasan
+• Mrs. G. Parameswari
+• Mr. M. Pravin Selva Prabhu
+• Mr. P. Ayyanar
+• Mr. M. James John Paul
+• Mr. T. Praveen
+• Mr. R. Karthikeyan
+• Dr. T. Kasiviswanathan, Hematologist
+
+Our Strength
+
+2019 – Year of Establishment
+2023 – Year of Official Registration
+70+ – Registered Members
+Ongoing – Community Welfare Initiatives
+
+Join Hands With Us
+
+We believe that Hemophilia should never define a person's future or limit their dreams.
+
+With timely treatment, proper guidance, educational opportunities and community support, individuals affected by Hemophilia can lead fulfilling, confident and independent lives.
+
+Hemophilia Society Dindigul remains committed to making this vision a reality through collective efforts, compassion and dedicated community service.
+
+We invite individuals, healthcare professionals, institutions, philanthropists, corporate organizations and well-wishers to join hands with us in this mission.
+
+Together, we can make a difference. Together, we can build a better future.
+
+HEMOPHILIA SOCIETY DINDIGUL
+Care. Support. Empowerment.
+Every Life Matters. Every Effort Counts.`,
     aboutExtra,
   );
   await upsertPage(

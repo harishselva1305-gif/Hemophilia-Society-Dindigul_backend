@@ -154,7 +154,7 @@ exports.webhook = (0, http_1.asyncHandler)(async (req, res) => {
     if (payment && (payload.event === "payment.captured" || payload.event === "qr_code.credited")) {
         const donationId = await (0, donationService_1.resolveDonationIdFromPayment)(payment);
         if (donationId && payment.id) {
-            await (0, donationService_1.markPaid)({ donationId, orderId: payment.order_id, paymentId: payment.id });
+            await (0, donationService_1.markPaid)({ donationId, orderId: payment.order_id, paymentId: payment.id, amountPaise: payment.amount });
         }
     }
     if (payment && payload.event === "payment.failed") {

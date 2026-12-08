@@ -176,7 +176,11 @@ export const webhook = asyncHandler(async (req: Request, res: Response) => {
   }
   const payload = JSON.parse(raw.toString("utf8")) as {
     event?: string;
-    payload?: { payment?: { entity?: PaymentEntity }; refund?: { entity?: { payment_id?: string } } };
+    payload?: {
+      payment?: { entity?: PaymentEntity };
+      qr_code?: { entity?: { id?: string } };
+      refund?: { entity?: { payment_id?: string } };
+    };
   };
   const eventId = req.header("x-razorpay-event-id");
   if (!eventId) throw new HttpError(400, "Missing webhook event id.", "VALIDATION");
@@ -194,7 +198,7 @@ export const webhook = asyncHandler(async (req: Request, res: Response) => {
   if (payment && (payload.event === "payment.captured" || payload.event === "qr_code.credited")) {
     const donationId = await resolveDonationIdFromPayment(payment);
     if (donationId && payment.id) {
-      await markPaid({ donationId, orderId: payment.order_id, paymentId: payment.id });
+      await markPaid({ donationId, orderId: payment.order_id, paymentId: payment.id, amountPaise: payment.amount });
     }
   }
   if (payment && payload.event === "payment.failed") {
@@ -212,7 +216,14 @@ export const webhook = asyncHandler(async (req: Request, res: Response) => {
   res.json({ data: { received: true } });
 });
 
-type PaymentEntity = { id?: string; order_id?: string; notes?: Record<string, string> };
+type PaymentEntity = {
+  id?: string;
+  order_id?: string;
+  qr_code_id?: string;
+  amount?: number;
+  notes?: Record<string, string>;
+};
+
 
 function donationWhere(query: { search: string; status: string; from: string; to: string }): Prisma.DonationWhereInput {
   const where: Prisma.DonationWhereInput = {};

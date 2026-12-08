@@ -28,18 +28,21 @@ const payments_1 = require("../utils/payments");
 const references_1 = require("../utils/references");
 async function createUpiQr(amountPaise, description, donationId) {
     const auth = Buffer.from(`${env_1.env.RAZORPAY_KEY_ID}:${env_1.env.RAZORPAY_KEY_SECRET}`).toString("base64");
+    const qrRequest = {
+        type: "upi_qr",
+        name: "HSD Donation",
+        usage: "single_use",
+        description,
+        notes: { donationId },
+    };
+    if (amountPaise > 0) {
+        qrRequest.fixed_amount = true;
+        qrRequest.payment_amount = amountPaise;
+    }
     const response = await fetch("https://api.razorpay.com/v1/payments/qr_codes", {
         method: "POST",
         headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-            type: "upi_qr",
-            name: "HSD Donation",
-            usage: "single_use",
-            fixed_amount: true,
-            payment_amount: amountPaise,
-            description,
-            notes: { donationId },
-        }),
+        body: JSON.stringify(qrRequest),
     });
     if (!response.ok)
         return null;
@@ -71,11 +74,30 @@ async function createDonation(input) {
             isAnonymous: input.isAnonymous,
             paymentMethod: input.paymentMethod,
             upiTransactionRef: input.upiTransactionRef || null,
-            status: manual ? "PENDING_VERIFICATION" : "PENDING",
+            status: "PENDING",
         },
     });
     if (!manual)
         return { donation, upi: null };
+    if (env_1.razorpayConfigured) {
+        try {
+            const qr = await createUpiQr(0, donation.referenceNumber, donation.id);
+            if (qr?.id || qr?.image_url) {
+                await prisma_1.prisma.paymentTransaction.create({
+                    data: {
+                        donationId: donation.id,
+                        gateway: "razorpay",
+                        qrCodeId: qr.id,
+                        qrImageUrl: qr.image_url,
+                        status: "created",
+                    },
+                });
+            }
+        }
+        catch {
+            // Fall back to the configured static QR below.
+        }
+    }
     const upi = await upiDetails(donation);
     return { donation, upi };
 }
@@ -83,6 +105,10 @@ async function upiDetails(donation) {
     const settings = await prisma_1.prisma.adminSetting.findUnique({ where: { id: "default" } });
     if (!settings?.upiId)
         return null;
+    const transaction = await prisma_1.prisma.paymentTransaction.findFirst({
+        where: { donationId: donation.id, qrImageUrl: { not: null } },
+        orderBy: { createdAt: "desc" },
+    });
     const intent = (0, payments_1.buildUpiIntent)({
         upiId: settings.upiId,
         payeeName: settings.orgNameEn || "Hemophilia Society Dindigul",
@@ -93,7 +119,7 @@ async function upiDetails(donation) {
     return {
         upiId: settings.upiId,
         upiIntent: intent,
-        qrImageUrl: settings.staticQrImageUrl || "",
+        qrImageUrl: transaction?.qrImageUrl || settings.staticQrImageUrl || "",
         generatedQr,
     };
 }
@@ -168,6 +194,27 @@ async function refreshFromGateway(donationId, accessToken) {
         return publicDonation(donation);
     if (!env_1.razorpayConfigured)
         return publicDonation(donation);
+    const qrTransaction = await prisma_1.prisma.paymentTransaction.findFirst({
+        where: { donationId, qrCodeId: { not: null } },
+        orderBy: { createdAt: "desc" },
+    });
+    if (qrTransaction?.qrCodeId) {
+        const auth = Buffer.from(`${env_1.env.RAZORPAY_KEY_ID}:${env_1.env.RAZORPAY_KEY_SECRET}`).toString("base64");
+        const response = await fetch(`https://api.razorpay.com/v1/qr_codes/${encodeURIComponent(qrTransaction.qrCodeId)}/payments`, {
+            headers: { Authorization: `Basic ${auth}` },
+        });
+        if (response.ok) {
+            const result = await response.json();
+            const captured = result.items?.find((item) => item.status === "captured" || item.status === "authorized");
+            if (captured) {
+                return markPaid({
+                    donationId,
+                    paymentId: captured.id,
+                    amountPaise: captured.amount,
+                });
+            }
+        }
+    }
     const transaction = await prisma_1.prisma.paymentTransaction.findFirst({
         where: { donationId, gatewayOrderId: { not: null } },
         orderBy: { createdAt: "desc" },
@@ -179,7 +226,7 @@ async function refreshFromGateway(donationId, accessToken) {
     const captured = result.items?.find((item) => item.status === "captured" || item.status === "authorized");
     if (!captured)
         return publicDonation(donation);
-    const updated = await markPaid({ donationId, orderId: transaction.gatewayOrderId, paymentId: captured.id });
+    const updated = await markPaid({ donationId, orderId: transaction.gatewayOrderId, paymentId: captured.id, amountPaise: captured.amount });
     return updated;
 }
 async function markPaid(input) {
@@ -200,10 +247,21 @@ async function markPaid(input) {
                 },
             });
         }
+        else {
+            await tx.paymentTransaction.updateMany({
+                where: { donationId: donation.id, gatewayPaymentId: null },
+                data: {
+                    gatewayPaymentId: input.paymentId,
+                    gatewaySignature: input.signature,
+                    status: "captured",
+                },
+            });
+        }
         return tx.donation.update({
             where: { id: donation.id },
             data: {
                 status: next,
+                ...(input.amountPaise && input.amountPaise > 0 ? { amountPaise: input.amountPaise } : {}),
                 receiptNumber: donation.receiptNumber ?? (0, references_1.makeReference)("R"),
             },
         });
@@ -340,6 +398,11 @@ async function notifySuccess(donation) {
 async function resolveDonationIdFromPayment(payment) {
     if (payment.notes?.donationId)
         return payment.notes.donationId;
+    if (payment.qr_code_id) {
+        const transaction = await prisma_1.prisma.paymentTransaction.findFirst({ where: { qrCodeId: payment.qr_code_id } });
+        if (transaction)
+            return transaction.donationId;
+    }
     if (payment.order_id) {
         const transaction = await prisma_1.prisma.paymentTransaction.findUnique({ where: { gatewayOrderId: payment.order_id } });
         if (transaction)
