@@ -1,4 +1,4 @@
-import type { MembershipStatus, Prisma } from "@prisma/client";
+import type { MembershipStatus, Prisma } from "../generated/prisma/client";
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { writeAudit } from "../utils/audit";

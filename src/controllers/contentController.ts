@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "../generated/prisma/client";
 import type { Request, Response } from "express";
 import { emailConfigured, razorpayConfigured, s3Configured } from "../config/env";
 import { prisma } from "../lib/prisma";

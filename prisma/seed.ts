@@ -1,8 +1,7 @@
 import bcrypt from "bcryptjs";
-import { PrismaClient, type Prisma } from "@prisma/client";
+import type { Prisma } from "../src/generated/prisma/client";
 import { env } from "../src/config/env";
-
-const prisma = new PrismaClient();
+import { prisma } from "../src/lib/prisma";
 
 async function main() {
   if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12 || env.ADMIN_PASSWORD.toLowerCase().includes("replace-with")) {

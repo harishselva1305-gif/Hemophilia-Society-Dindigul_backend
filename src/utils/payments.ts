@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import type { DonationStatus } from "@prisma/client";
+import type { DonationStatus } from "../generated/prisma/client";
 
 export function verifyPaymentSignature(
   orderId: string,

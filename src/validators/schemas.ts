@@ -201,7 +201,7 @@ export const pageUpdateSchema = z.object({
     titleTa: z.string().trim().min(2).max(180),
     bodyEn: z.string().trim().min(2).max(8000),
     bodyTa: z.string().trim().min(2).max(8000),
-    extra: z.record(z.unknown()).optional(),
+    extra: z.record(z.string(), z.unknown()).optional(),
   }),
   query: emptyQuery,
   params: paramsId,

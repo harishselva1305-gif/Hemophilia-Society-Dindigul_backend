@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../generated/prisma/client";
 import { HttpError } from "../utils/http";
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {

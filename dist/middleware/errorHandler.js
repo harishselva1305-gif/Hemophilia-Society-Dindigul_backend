@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.errorHandler = errorHandler;
 const zod_1 = require("zod");
-const client_1 = require("@prisma/client");
+const client_1 = require("../generated/prisma/client");
 const http_1 = require("../utils/http");
 function errorHandler(err, _req, res, _next) {
     if (err instanceof zod_1.ZodError) {

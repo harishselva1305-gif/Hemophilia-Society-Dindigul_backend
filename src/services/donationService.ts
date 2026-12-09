@@ -1,6 +1,6 @@
 import Razorpay from "razorpay";
 import QRCode from "qrcode";
-import { Prisma, type Donation } from "@prisma/client";
+import { Prisma, type Donation } from "../generated/prisma/client";
 import { env, razorpayConfigured } from "../config/env";
 import { prisma } from "../lib/prisma";
 import { writeAudit } from "../utils/audit";

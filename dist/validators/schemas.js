@@ -186,7 +186,7 @@ exports.pageUpdateSchema = zod_1.z.object({
         titleTa: zod_1.z.string().trim().min(2).max(180),
         bodyEn: zod_1.z.string().trim().min(2).max(8000),
         bodyTa: zod_1.z.string().trim().min(2).max(8000),
-        extra: zod_1.z.record(zod_1.z.unknown()).optional(),
+        extra: zod_1.z.record(zod_1.z.string(), zod_1.z.unknown()).optional(),
     }),
     query: emptyQuery,
     params: paramsId,
