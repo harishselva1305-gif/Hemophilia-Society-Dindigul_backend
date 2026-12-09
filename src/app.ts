@@ -24,6 +24,7 @@ export function createApp() {
       credentials: true,
     }),
   );
+  app.get("/", (_req, res) => res.redirect(302, env.CLIENT_ORIGIN.split(",")[0].trim()));
   app.post("/api/payments/webhook", express.raw({ type: "application/json" }), webhook);
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());

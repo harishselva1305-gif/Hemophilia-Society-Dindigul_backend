@@ -22,6 +22,13 @@ describe("payment webhook", () => {
     expect(response.status).toBe(200);
     expect(response.body.data.ok).toBe(true);
   });
+
+  it("redirects the API root to the frontend", async () => {
+    const app = createApp();
+    const response = await request(app).get("/");
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe(process.env.CLIENT_ORIGIN?.split(",")[0].trim());
+  });
 });
 
 describe("webhook signature fixture", () => {

@@ -4,6 +4,15 @@ import { env } from "../src/config/env";
 import { prisma } from "../src/lib/prisma";
 
 async function main() {
+  const initialized = await prisma.adminSetting.findUnique({
+    where: { id: "default" },
+    select: { id: true },
+  });
+  if (initialized) {
+    console.log("Initial seed already applied; skipping.");
+    return;
+  }
+
   if (!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length < 12 || env.ADMIN_PASSWORD.toLowerCase().includes("replace-with")) {
     throw new Error("Set a unique ADMIN_PASSWORD of at least 12 characters in backend/.env before seeding.");
   }
@@ -17,7 +26,7 @@ async function main() {
   const passwordHash = await bcrypt.hash(env.ADMIN_PASSWORD, 12);
   await prisma.user.upsert({
     where: { email: env.ADMIN_EMAIL.toLowerCase() },
-    update: { passwordHash, name: env.ADMIN_NAME, roleId: superAdmin.id, isActive: true },
+    update: { name: env.ADMIN_NAME, roleId: superAdmin.id, isActive: true },
     create: {
       email: env.ADMIN_EMAIL.toLowerCase(),
       passwordHash,
@@ -39,25 +48,6 @@ async function main() {
       await prisma.membershipType.create({ data: { nameEn, nameTa, descriptionEn, descriptionTa, sortOrder } });
     }
   }
-
-  await prisma.adminSetting.upsert({
-    where: { id: "default" },
-    update: {},
-    create: {
-      id: "default",
-      orgNameEn: "Hemophilia Society Dindigul",
-      orgNameTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல்",
-      taglineEn: "Together for a Better Life",
-      taglineTa: "சிறந்த வாழ்க்கைக்காக ஒன்றிணைவோம்",
-      phone: "",
-      email: "",
-      addressEn: "Dindigul, Tamil Nadu, India. The street address is waiting for confirmation by the society.",
-      addressTa: "திண்டுக்கல், தமிழ்நாடு, இந்தியா. தெரு முகவரியை சங்கம் உறுதிசெய்ய வேண்டும்.",
-      mapEmbedUrl: "https://maps.google.com/maps?q=Dindigul%2C%20Tamil%20Nadu&z=13&output=embed",
-      upiId: "",
-      staticQrImageUrl: "",
-    },
-  });
 
   const homeExtra = {
     heroTitleEn: "Empowering Lives. Supporting Hope.",
@@ -382,7 +372,7 @@ Every Life Matters. Every Effort Counts.`,
         locationTa: "திண்டுக்கல்",
         eventDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 21),
         status: "UPCOMING",
-        isPublished: true,
+        isPublished: false,
       },
     });
     await prisma.event.create({
@@ -396,7 +386,7 @@ Every Life Matters. Every Effort Counts.`,
         locationTa: "திண்டுக்கல்",
         eventDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 40),
         status: "COMPLETED",
-        isPublished: true,
+        isPublished: false,
       },
     });
   }
@@ -414,6 +404,25 @@ Every Life Matters. Every Effort Counts.`,
       },
     });
   }
+
+  await prisma.adminSetting.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      orgNameEn: "Hemophilia Society Dindigul",
+      orgNameTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல்",
+      taglineEn: "Together for a Better Life",
+      taglineTa: "சிறந்த வாழ்க்கைக்காக ஒன்றிணைவோம்",
+      phone: "",
+      email: "",
+      addressEn: "Dindigul, Tamil Nadu, India. The street address is waiting for confirmation by the society.",
+      addressTa: "திண்டுக்கல், தமிழ்நாடு, இந்தியா. தெரு முகவரியை சங்கம் உறுதிசெய்ய வேண்டும்.",
+      mapEmbedUrl: "https://maps.google.com/maps?q=Dindigul%2C%20Tamil%20Nadu&z=13&output=embed",
+      upiId: "",
+      staticQrImageUrl: "",
+    },
+  });
 
   console.log(`Seed complete. Admin: ${env.ADMIN_EMAIL}`);
 }

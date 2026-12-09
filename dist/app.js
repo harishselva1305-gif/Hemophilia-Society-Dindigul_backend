@@ -25,6 +25,7 @@ function createApp() {
         origin: env_1.env.CLIENT_ORIGIN.split(",").map((origin) => origin.trim()),
         credentials: true,
     }));
+    app.get("/", (_req, res) => res.redirect(302, env_1.env.CLIENT_ORIGIN.split(",")[0].trim()));
     app.post("/api/payments/webhook", express_1.default.raw({ type: "application/json" }), donationController_1.webhook);
     app.use(express_1.default.json({ limit: "1mb" }));
     app.use((0, cookie_parser_1.default)());
