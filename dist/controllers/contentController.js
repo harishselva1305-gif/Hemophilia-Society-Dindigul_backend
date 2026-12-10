@@ -9,13 +9,21 @@ const http_1 = require("../utils/http");
 const mailer_1 = require("../utils/mailer");
 const storage_1 = require("../utils/storage");
 exports.bootstrap = (0, http_1.asyncHandler)(async (_req, res) => {
-    const [settings, services, events, announcements, gallery, pages] = await Promise.all([
+    const [settings, services, events, announcements, gallery, pages, approvedMembers, completedEvents, upcomingEvents, galleryImages] = await Promise.all([
         prisma_1.prisma.adminSetting.findUnique({ where: { id: "default" } }),
         prisma_1.prisma.service.findMany({ where: { isPublished: true }, orderBy: { sortOrder: "asc" } }),
-        prisma_1.prisma.event.findMany({ where: { isPublished: true }, orderBy: { eventDate: "asc" }, take: 6 }),
+        prisma_1.prisma.event.findMany({
+            where: { isPublished: true, status: "UPCOMING" },
+            orderBy: { eventDate: "asc" },
+            take: 6,
+        }),
         prisma_1.prisma.announcement.findMany({ where: { isPublished: true }, orderBy: { publishedAt: "desc" }, take: 4 }),
         prisma_1.prisma.galleryImage.findMany({ include: { category: true }, orderBy: { createdAt: "desc" }, take: 8 }),
         prisma_1.prisma.page.findMany(),
+        prisma_1.prisma.member.count({ where: { status: "APPROVED" } }),
+        prisma_1.prisma.event.count({ where: { isPublished: true, status: "COMPLETED" } }),
+        prisma_1.prisma.event.count({ where: { isPublished: true, status: "UPCOMING" } }),
+        prisma_1.prisma.galleryImage.count(),
     ]);
     res.json({
         data: {
@@ -25,6 +33,7 @@ exports.bootstrap = (0, http_1.asyncHandler)(async (_req, res) => {
             announcements,
             gallery,
             pages,
+            impact: { approvedMembers, completedEvents, upcomingEvents, galleryImages },
             payments: { razorpay: env_1.razorpayConfigured, manualUpi: Boolean(settings?.upiId) },
         },
     });
