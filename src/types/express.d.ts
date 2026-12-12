@@ -1,3 +1,5 @@
+import type { UserRole } from "../generated/prisma/enums";
+
 declare global {
   namespace Express {
     interface Request {
@@ -5,7 +7,7 @@ declare global {
         id: string;
         email: string;
         name: string;
-        role: "SUPER_ADMIN" | "ADMIN";
+        role: UserRole;
       };
     }
   }

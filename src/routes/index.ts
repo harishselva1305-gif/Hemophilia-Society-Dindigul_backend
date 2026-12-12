@@ -52,9 +52,20 @@ import {
   updateMemberStatus,
 } from "../controllers/memberController";
 import { optionalAuth, requireAuth } from "../middleware/auth";
+import { requireRoles } from "../middleware/auth";
 import { authLimiter, formLimiter } from "../middleware/rateLimit";
 import { upload } from "../middleware/upload";
 import { validate } from "../middleware/validate";
+import {
+  createTeamUser,
+  createWorkTask,
+  employeeDashboard,
+  listTeamUsers,
+  listWorkTasks,
+  recruiterDashboard,
+  setTeamUserActive,
+  updateOwnWorkTask,
+} from "../controllers/portalController";
 import {
   announcementSchema,
   categorySchema,
@@ -72,8 +83,12 @@ import {
   serviceSchema,
   settingsSchema,
   tokenQuerySchema,
+  teamUserSchema,
+  userActiveSchema,
   upiReferenceSchema,
   verifyPaymentSchema,
+  workTaskSchema,
+  workTaskStatusSchema,
 } from "../validators/schemas";
 
 const router = Router();
@@ -88,58 +103,66 @@ router.get("/public/bootstrap", bootstrap);
 router.get("/membership-types", listMembershipTypes);
 
 router.post("/members", formLimiter, validate(memberCreateSchema), createMember);
-router.get("/members/export", requireAuth, exportMembers);
-router.get("/members", requireAuth, validate(listQuerySchema), listMembers);
-router.get("/members/:id", requireAuth, getMember);
-router.put("/members/:id", requireAuth, validate(memberUpdateSchema), updateMember);
-router.patch("/members/:id/status", requireAuth, validate(memberStatusSchema), updateMemberStatus);
+router.get("/members/export", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), exportMembers);
+router.get("/members", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), validate(listQuerySchema), listMembers);
+router.get("/members/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), getMember);
+router.put("/members/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), validate(memberUpdateSchema), updateMember);
+router.patch("/members/:id/status", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), validate(memberStatusSchema), updateMemberStatus);
 
 router.post("/donations", formLimiter, validate(donationCreateSchema), postDonation);
-router.get("/donations/export", requireAuth, exportDonations);
+router.get("/donations/export", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), exportDonations);
 router.get("/donations/:id/status", validate(tokenQuerySchema), getDonationStatus);
 router.post("/donations/:id/refresh-status", postRefreshStatus);
 router.post("/donations/:id/upi-reference", validate(upiReferenceSchema), postUpiReference);
 router.post("/donations/:id/create-payment", postCreatePayment);
 router.get("/donations/:id/receipt", validate(tokenQuerySchema), getReceipt);
-router.get("/donations", requireAuth, validate(listQuerySchema), listDonations);
-router.get("/donations/:id", requireAuth, getDonation);
-router.patch("/donations/:id/verify", requireAuth, validate(manualVerifySchema), patchVerify);
+router.get("/donations", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(listQuerySchema), listDonations);
+router.get("/donations/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), getDonation);
+router.patch("/donations/:id/verify", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(manualVerifySchema), patchVerify);
 router.post("/payments/verify", validate(verifyPaymentSchema), postVerify);
 
 router.get("/events", optionalAuth, listEvents);
 router.get("/events/:id", optionalAuth, getEvent);
-router.post("/events", requireAuth, validate(eventSchema), saveEvent);
-router.put("/events/:id", requireAuth, validate(eventSchema), saveEvent);
-router.delete("/events/:id", requireAuth, deleteEvent);
+router.post("/events", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), validate(eventSchema), saveEvent);
+router.put("/events/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), validate(eventSchema), saveEvent);
+router.delete("/events/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), deleteEvent);
 
 router.get("/gallery", listGallery);
-router.post("/gallery/categories", requireAuth, validate(categorySchema), createCategory);
-router.delete("/gallery/categories/:id", requireAuth, deleteCategory);
-router.post("/gallery", requireAuth, validate(gallerySchema), createGalleryImage);
-router.delete("/gallery/:id", requireAuth, deleteGalleryImage);
+router.post("/gallery/categories", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(categorySchema), createCategory);
+router.delete("/gallery/categories/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), deleteCategory);
+router.post("/gallery", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(gallerySchema), createGalleryImage);
+router.delete("/gallery/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), deleteGalleryImage);
 
 router.get("/pages", listPages);
 router.get("/pages/:id", getPage);
-router.put("/pages/:id", requireAuth, validate(pageUpdateSchema), updatePage);
+router.put("/pages/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(pageUpdateSchema), updatePage);
 
 router.get("/services", optionalAuth, listServices);
-router.post("/services", requireAuth, validate(serviceSchema), saveService);
-router.put("/services/:id", requireAuth, validate(serviceSchema), saveService);
-router.delete("/services/:id", requireAuth, deleteService);
+router.post("/services", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(serviceSchema), saveService);
+router.put("/services/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(serviceSchema), saveService);
+router.delete("/services/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), deleteService);
 
 router.get("/announcements", optionalAuth, listAnnouncements);
-router.post("/announcements", requireAuth, validate(announcementSchema), saveAnnouncement);
-router.put("/announcements/:id", requireAuth, validate(announcementSchema), saveAnnouncement);
-router.delete("/announcements/:id", requireAuth, deleteAnnouncement);
+router.post("/announcements", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(announcementSchema), saveAnnouncement);
+router.put("/announcements/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(announcementSchema), saveAnnouncement);
+router.delete("/announcements/:id", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), deleteAnnouncement);
 
 router.post("/contact", formLimiter, validate(contactSchema), createContact);
-router.get("/contact", requireAuth, listContact);
-router.patch("/contact/:id/read", requireAuth, markContactRead);
+router.get("/contact", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), listContact);
+router.patch("/contact/:id/read", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), markContactRead);
 
-router.get("/admin/dashboard", requireAuth, dashboard);
-router.get("/admin/settings", requireAuth, getSettings);
-router.put("/admin/settings", requireAuth, validate(settingsSchema), updateSettings);
-router.get("/admin/audit", requireAuth, listAudit);
-router.post("/uploads", requireAuth, upload.single("image"), uploadImage);
+router.get("/admin/dashboard", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), dashboard);
+router.get("/admin/settings", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), getSettings);
+router.put("/admin/settings", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(settingsSchema), updateSettings);
+router.get("/admin/audit", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), listAudit);
+router.get("/admin/users", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), listTeamUsers);
+router.post("/admin/users", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(teamUserSchema), createTeamUser);
+router.patch("/admin/users/:id/active", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(userActiveSchema), setTeamUserActive);
+router.get("/admin/tasks", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), listWorkTasks);
+router.post("/admin/tasks", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), validate(workTaskSchema), createWorkTask);
+router.get("/recruiter/dashboard", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), recruiterDashboard);
+router.get("/employee/dashboard", requireAuth, requireRoles("EMPLOYEE"), employeeDashboard);
+router.patch("/employee/tasks/:id", requireAuth, requireRoles("EMPLOYEE"), validate(workTaskStatusSchema), updateOwnWorkTask);
+router.post("/uploads", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), upload.single("image"), uploadImage);
 
 export default router;

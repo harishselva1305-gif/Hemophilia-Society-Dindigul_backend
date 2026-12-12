@@ -18,7 +18,7 @@ export const bootstrap = asyncHandler(async (_req: Request, res: Response) => {
       take: 6,
     }),
     prisma.announcement.findMany({ where: { isPublished: true }, orderBy: { publishedAt: "desc" }, take: 4 }),
-    prisma.galleryImage.findMany({ include: { category: true }, orderBy: { createdAt: "desc" }, take: 8 }),
+    prisma.galleryImage.findMany({ include: { category: true }, orderBy: { createdAt: "desc" } }),
     prisma.page.findMany(),
     prisma.member.count({ where: { status: "APPROVED" } }),
     prisma.event.count({ where: { isPublished: true, status: "COMPLETED" } }),
@@ -42,6 +42,9 @@ export const bootstrap = asyncHandler(async (_req: Request, res: Response) => {
 export const listEvents = asyncHandler(async (req: Request, res: Response) => {
   const manage = req.query.manage === "1";
   if (manage && !req.user) throw new HttpError(401, "Sign in required.", "UNAUTHORIZED");
+  if (manage && !["SUPER_ADMIN", "ADMIN", "RECRUITER"].includes(req.user?.role || "")) {
+    throw new HttpError(403, "Your account cannot manage events.", "FORBIDDEN");
+  }
   const events = await prisma.event.findMany({
     where: manage ? {} : { isPublished: true },
     orderBy: { eventDate: "desc" },
@@ -51,7 +54,8 @@ export const listEvents = asyncHandler(async (req: Request, res: Response) => {
 
 export const getEvent = asyncHandler(async (req: Request, res: Response) => {
   const event = await prisma.event.findUnique({ where: { id: req.params.id } });
-  if (!event || (!event.isPublished && !req.user)) throw new HttpError(404, "Event not found.", "NOT_FOUND");
+  const canManage = ["SUPER_ADMIN", "ADMIN", "RECRUITER"].includes(req.user?.role || "");
+  if (!event || (!event.isPublished && !canManage)) throw new HttpError(404, "Event not found.", "NOT_FOUND");
   res.json({ data: event });
 });
 
@@ -176,6 +180,7 @@ export const updatePage = asyncHandler(async (req: Request, res: Response) => {
 export const listServices = asyncHandler(async (req: Request, res: Response) => {
   const manage = req.query.manage === "1";
   if (manage && !req.user) throw new HttpError(401, "Sign in required.", "UNAUTHORIZED");
+  if (manage && !["SUPER_ADMIN", "ADMIN"].includes(req.user?.role || "")) throw new HttpError(403, "Your account cannot manage website content.", "FORBIDDEN");
   const services = await prisma.service.findMany({
     where: manage ? {} : { isPublished: true },
     orderBy: { sortOrder: "asc" },
@@ -209,6 +214,7 @@ export const deleteService = asyncHandler(async (req: Request, res: Response) =>
 export const listAnnouncements = asyncHandler(async (req: Request, res: Response) => {
   const manage = req.query.manage === "1";
   if (manage && !req.user) throw new HttpError(401, "Sign in required.", "UNAUTHORIZED");
+  if (manage && !["SUPER_ADMIN", "ADMIN"].includes(req.user?.role || "")) throw new HttpError(403, "Your account cannot manage website content.", "FORBIDDEN");
   const items = await prisma.announcement.findMany({
     where: manage ? {} : { isPublished: true },
     orderBy: { createdAt: "desc" },
@@ -285,13 +291,17 @@ export const uploadImage = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const dashboard = asyncHandler(async (_req: Request, res: Response) => {
-  const [members, donations, successful, pending, upcoming, images, recentMembers, recentDonations] = await Promise.all([
+  const [members, pendingMembers, donations, successful, pending, upcoming, completedEvents, images, unreadContacts, publishedAnnouncements, recentMembers, recentDonations] = await Promise.all([
     prisma.member.count(),
+    prisma.member.count({ where: { status: "PENDING" } }),
     prisma.donation.count(),
     prisma.donation.count({ where: { status: "SUCCESS" } }),
     prisma.donation.count({ where: { status: { in: ["PENDING", "PENDING_VERIFICATION"] } } }),
     prisma.event.count({ where: { isPublished: true, status: "UPCOMING" } }),
+    prisma.event.count({ where: { isPublished: true, status: "COMPLETED" } }),
     prisma.galleryImage.count(),
+    prisma.contactMessage.count({ where: { isRead: false } }),
+    prisma.announcement.count({ where: { isPublished: true } }),
     prisma.member.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { membershipType: true } }),
     prisma.donation.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: donationListSelect }),
   ]);
@@ -299,11 +309,15 @@ export const dashboard = asyncHandler(async (_req: Request, res: Response) => {
   res.json({
     data: {
       totalMembers: members,
+      pendingMembers,
       totalDonations: donations,
       successfulDonations: successful,
       pendingDonations: pending,
       upcomingEvents: upcoming,
+      completedEvents,
       galleryImages: images,
+      unreadContacts,
+      publishedAnnouncements,
       raisedPaise: sum._sum.amountPaise || 0,
       recentMembers,
       recentDonations,

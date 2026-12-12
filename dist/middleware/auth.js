@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.requireAuth = requireAuth;
 exports.optionalAuth = optionalAuth;
 exports.signToken = signToken;
+exports.requireRoles = requireRoles;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const env_1 = require("../config/env");
 const prisma_1 = require("../lib/prisma");
@@ -57,4 +58,15 @@ function signToken(user) {
         algorithm: "HS256",
         expiresIn: env_1.env.JWT_EXPIRES_IN,
     });
+}
+function requireRoles(...roles) {
+    return (req, res, next) => {
+        if (!req.user) {
+            return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } });
+        }
+        if (!roles.includes(req.user.role)) {
+            return res.status(403).json({ error: { code: "FORBIDDEN", message: "Your account cannot access this area." } });
+        }
+        next();
+    };
 }

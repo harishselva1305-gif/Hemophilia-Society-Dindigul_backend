@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Role: 'Role',
   User: 'User',
+  WorkTask: 'WorkTask',
   MembershipType: 'MembershipType',
   Member: 'Member',
   Donation: 'Donation',
@@ -428,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "membershipType" | "member" | "donation" | "paymentTransaction" | "paymentWebhookEvent" | "event" | "galleryCategory" | "galleryImage" | "service" | "page" | "announcement" | "contactMessage" | "adminSetting" | "auditLog"
+    modelProps: "role" | "user" | "workTask" | "membershipType" | "member" | "donation" | "paymentTransaction" | "paymentWebhookEvent" | "event" | "galleryCategory" | "galleryImage" | "service" | "page" | "announcement" | "contactMessage" | "adminSetting" | "auditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -577,6 +578,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    WorkTask: {
+      payload: Prisma.$WorkTaskPayload<ExtArgs>
+      fields: Prisma.WorkTaskFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkTaskFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkTaskFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkTaskFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkTaskFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>
+        }
+        findMany: {
+          args: Prisma.WorkTaskFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>[]
+        }
+        create: {
+          args: Prisma.WorkTaskCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>
+        }
+        createMany: {
+          args: Prisma.WorkTaskCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkTaskCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>[]
+        }
+        delete: {
+          args: Prisma.WorkTaskDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>
+        }
+        update: {
+          args: Prisma.WorkTaskUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkTaskDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkTaskUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkTaskUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkTaskUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkTaskPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkTaskAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkTask>
+        }
+        groupBy: {
+          args: Prisma.WorkTaskGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkTaskGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkTaskCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkTaskCountAggregateOutputType> | number
         }
       }
     }
@@ -1679,6 +1754,21 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const WorkTaskScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  status: 'status',
+  dueDate: 'dueDate',
+  assigneeId: 'assigneeId',
+  creatorId: 'creatorId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkTaskScalarFieldEnum = (typeof WorkTaskScalarFieldEnum)[keyof typeof WorkTaskScalarFieldEnum]
+
+
 export const MembershipTypeScalarFieldEnum = {
   id: 'id',
   nameEn: 'nameEn',
@@ -2016,6 +2106,20 @@ export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'WorkTaskStatus'
+ */
+export type EnumWorkTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkTaskStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WorkTaskStatus[]'
+ */
+export type ListEnumWorkTaskStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WorkTaskStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -2265,6 +2369,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   role?: Prisma.RoleOmit
   user?: Prisma.UserOmit
+  workTask?: Prisma.WorkTaskOmit
   membershipType?: Prisma.MembershipTypeOmit
   member?: Prisma.MemberOmit
   donation?: Prisma.DonationOmit

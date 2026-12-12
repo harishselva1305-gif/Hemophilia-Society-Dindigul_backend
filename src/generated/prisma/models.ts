@@ -10,6 +10,7 @@
  */
 export type * from './models/Role'
 export type * from './models/User'
+export type * from './models/WorkTask'
 export type * from './models/MembershipType'
 export type * from './models/Member'
 export type * from './models/Donation'

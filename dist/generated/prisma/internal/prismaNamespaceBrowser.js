@@ -48,7 +48,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.JsonNullValueFilter = exports.NullsOrder = exports.QueryMode = exports.NullableJsonNullValueInput = exports.JsonNullValueInput = exports.SortOrder = exports.AuditLogScalarFieldEnum = exports.AdminSettingScalarFieldEnum = exports.ContactMessageScalarFieldEnum = exports.AnnouncementScalarFieldEnum = exports.PageScalarFieldEnum = exports.ServiceScalarFieldEnum = exports.GalleryImageScalarFieldEnum = exports.GalleryCategoryScalarFieldEnum = exports.EventScalarFieldEnum = exports.PaymentWebhookEventScalarFieldEnum = exports.PaymentTransactionScalarFieldEnum = exports.DonationScalarFieldEnum = exports.MemberScalarFieldEnum = exports.MembershipTypeScalarFieldEnum = exports.UserScalarFieldEnum = exports.RoleScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.Decimal = void 0;
+exports.JsonNullValueFilter = exports.NullsOrder = exports.QueryMode = exports.NullableJsonNullValueInput = exports.JsonNullValueInput = exports.SortOrder = exports.AuditLogScalarFieldEnum = exports.AdminSettingScalarFieldEnum = exports.ContactMessageScalarFieldEnum = exports.AnnouncementScalarFieldEnum = exports.PageScalarFieldEnum = exports.ServiceScalarFieldEnum = exports.GalleryImageScalarFieldEnum = exports.GalleryCategoryScalarFieldEnum = exports.EventScalarFieldEnum = exports.PaymentWebhookEventScalarFieldEnum = exports.PaymentTransactionScalarFieldEnum = exports.DonationScalarFieldEnum = exports.MemberScalarFieldEnum = exports.MembershipTypeScalarFieldEnum = exports.WorkTaskScalarFieldEnum = exports.UserScalarFieldEnum = exports.RoleScalarFieldEnum = exports.TransactionIsolationLevel = exports.ModelName = exports.AnyNull = exports.JsonNull = exports.DbNull = exports.NullTypes = exports.Decimal = void 0;
 const runtime = __importStar(require("@prisma/client/runtime/index-browser"));
 exports.Decimal = runtime.Decimal;
 exports.NullTypes = {
@@ -77,6 +77,7 @@ exports.AnyNull = runtime.AnyNull;
 exports.ModelName = {
     Role: 'Role',
     User: 'User',
+    WorkTask: 'WorkTask',
     MembershipType: 'MembershipType',
     Member: 'Member',
     Donation: 'Donation',
@@ -114,6 +115,17 @@ exports.UserScalarFieldEnum = {
     name: 'name',
     roleId: 'roleId',
     isActive: 'isActive',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+exports.WorkTaskScalarFieldEnum = {
+    id: 'id',
+    title: 'title',
+    description: 'description',
+    status: 'status',
+    dueDate: 'dueDate',
+    assigneeId: 'assigneeId',
+    creatorId: 'creatorId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };

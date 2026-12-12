@@ -42,6 +42,9 @@ exports.listEvents = (0, http_1.asyncHandler)(async (req, res) => {
     const manage = req.query.manage === "1";
     if (manage && !req.user)
         throw new http_1.HttpError(401, "Sign in required.", "UNAUTHORIZED");
+    if (manage && !["SUPER_ADMIN", "ADMIN", "RECRUITER"].includes(req.user?.role || "")) {
+        throw new http_1.HttpError(403, "Your account cannot manage events.", "FORBIDDEN");
+    }
     const events = await prisma_1.prisma.event.findMany({
         where: manage ? {} : { isPublished: true },
         orderBy: { eventDate: "desc" },
@@ -50,7 +53,8 @@ exports.listEvents = (0, http_1.asyncHandler)(async (req, res) => {
 });
 exports.getEvent = (0, http_1.asyncHandler)(async (req, res) => {
     const event = await prisma_1.prisma.event.findUnique({ where: { id: req.params.id } });
-    if (!event || (!event.isPublished && !req.user))
+    const canManage = ["SUPER_ADMIN", "ADMIN", "RECRUITER"].includes(req.user?.role || "");
+    if (!event || (!event.isPublished && !canManage))
         throw new http_1.HttpError(404, "Event not found.", "NOT_FOUND");
     res.json({ data: event });
 });
@@ -149,6 +153,8 @@ exports.listServices = (0, http_1.asyncHandler)(async (req, res) => {
     const manage = req.query.manage === "1";
     if (manage && !req.user)
         throw new http_1.HttpError(401, "Sign in required.", "UNAUTHORIZED");
+    if (manage && !["SUPER_ADMIN", "ADMIN"].includes(req.user?.role || ""))
+        throw new http_1.HttpError(403, "Your account cannot manage website content.", "FORBIDDEN");
     const services = await prisma_1.prisma.service.findMany({
         where: manage ? {} : { isPublished: true },
         orderBy: { sortOrder: "asc" },
@@ -171,6 +177,8 @@ exports.listAnnouncements = (0, http_1.asyncHandler)(async (req, res) => {
     const manage = req.query.manage === "1";
     if (manage && !req.user)
         throw new http_1.HttpError(401, "Sign in required.", "UNAUTHORIZED");
+    if (manage && !["SUPER_ADMIN", "ADMIN"].includes(req.user?.role || ""))
+        throw new http_1.HttpError(403, "Your account cannot manage website content.", "FORBIDDEN");
     const items = await prisma_1.prisma.announcement.findMany({
         where: manage ? {} : { isPublished: true },
         orderBy: { createdAt: "desc" },
@@ -239,13 +247,17 @@ exports.uploadImage = (0, http_1.asyncHandler)(async (req, res) => {
     res.status(201).json({ data: { url } });
 });
 exports.dashboard = (0, http_1.asyncHandler)(async (_req, res) => {
-    const [members, donations, successful, pending, upcoming, images, recentMembers, recentDonations] = await Promise.all([
+    const [members, pendingMembers, donations, successful, pending, upcoming, completedEvents, images, unreadContacts, publishedAnnouncements, recentMembers, recentDonations] = await Promise.all([
         prisma_1.prisma.member.count(),
+        prisma_1.prisma.member.count({ where: { status: "PENDING" } }),
         prisma_1.prisma.donation.count(),
         prisma_1.prisma.donation.count({ where: { status: "SUCCESS" } }),
         prisma_1.prisma.donation.count({ where: { status: { in: ["PENDING", "PENDING_VERIFICATION"] } } }),
         prisma_1.prisma.event.count({ where: { isPublished: true, status: "UPCOMING" } }),
+        prisma_1.prisma.event.count({ where: { isPublished: true, status: "COMPLETED" } }),
         prisma_1.prisma.galleryImage.count(),
+        prisma_1.prisma.contactMessage.count({ where: { isRead: false } }),
+        prisma_1.prisma.announcement.count({ where: { isPublished: true } }),
         prisma_1.prisma.member.findMany({ orderBy: { createdAt: "desc" }, take: 5, include: { membershipType: true } }),
         prisma_1.prisma.donation.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: donationService_1.donationListSelect }),
     ]);
@@ -253,11 +265,15 @@ exports.dashboard = (0, http_1.asyncHandler)(async (_req, res) => {
     res.json({
         data: {
             totalMembers: members,
+            pendingMembers,
             totalDonations: donations,
             successfulDonations: successful,
             pendingDonations: pending,
             upcomingEvents: upcoming,
+            completedEvents,
             galleryImages: images,
+            unreadContacts,
+            publishedAnnouncements,
             raisedPaise: sum._sum.amountPaise || 0,
             recentMembers,
             recentDonations,

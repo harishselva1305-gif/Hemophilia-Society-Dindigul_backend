@@ -1,10 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
+import type { UserRole } from "../generated/prisma/enums";
 import { prisma } from "../lib/prisma";
 import { HttpError } from "../utils/http";
 
-type TokenPayload = { sub: string; role: "SUPER_ADMIN" | "ADMIN" };
+type TokenPayload = { sub: string; role: UserRole };
 
 export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
   try {
@@ -45,9 +46,21 @@ async function resolveUser(req: Request) {
   return { id: user.id, email: user.email, name: user.name, role: user.role.name };
 }
 
-export function signToken(user: { id: string; role: "SUPER_ADMIN" | "ADMIN" }) {
+export function signToken(user: { id: string; role: UserRole }) {
   return jwt.sign({ sub: user.id, role: user.role }, env.JWT_SECRET, {
     algorithm: "HS256",
     expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
   });
+}
+
+export function requireRoles(...roles: UserRole[]) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Sign in required." } });
+    }
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ error: { code: "FORBIDDEN", message: "Your account cannot access this area." } });
+    }
+    next();
+  };
 }

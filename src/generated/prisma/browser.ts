@@ -28,6 +28,11 @@ export type Role = Prisma.RoleModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model WorkTask
+ * 
+ */
+export type WorkTask = Prisma.WorkTaskModel
+/**
  * Model MembershipType
  * 
  */

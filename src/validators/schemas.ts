@@ -23,6 +23,40 @@ export const loginSchema = z.object({
   params: z.object({}),
 });
 
+export const teamUserSchema = z.object({
+  body: z.object({
+    name: z.string().trim().min(2).max(120),
+    email: z.string().trim().email().max(200),
+    password: z.string().min(12).max(200),
+    role: z.enum(["RECRUITER", "EMPLOYEE"]),
+  }),
+  query: emptyQuery,
+  params: z.object({}),
+});
+
+export const userActiveSchema = z.object({
+  body: z.object({ isActive: z.boolean() }),
+  query: emptyQuery,
+  params: paramsId,
+});
+
+export const workTaskSchema = z.object({
+  body: z.object({
+    title: z.string().trim().min(3).max(160),
+    description: z.string().trim().max(2000).optional().default(""),
+    assigneeId: z.string().min(1),
+    dueDate: z.string().datetime().optional().or(z.literal("")),
+  }),
+  query: emptyQuery,
+  params: z.object({}),
+});
+
+export const workTaskStatusSchema = z.object({
+  body: z.object({ status: z.enum(["TODO", "IN_PROGRESS", "COMPLETED"]) }),
+  query: emptyQuery,
+  params: paramsId,
+});
+
 export const memberCreateSchema = z.object({
   body: z.object({
     fullName: z.string().trim().min(2).max(120),

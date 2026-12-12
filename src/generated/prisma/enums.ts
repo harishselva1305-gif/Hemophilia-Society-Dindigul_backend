@@ -11,10 +11,21 @@
 
 export const UserRole = {
   SUPER_ADMIN: 'SUPER_ADMIN',
-  ADMIN: 'ADMIN'
+  ADMIN: 'ADMIN',
+  RECRUITER: 'RECRUITER',
+  EMPLOYEE: 'EMPLOYEE'
 } as const
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
+
+
+export const WorkTaskStatus = {
+  TODO: 'TODO',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type WorkTaskStatus = (typeof WorkTaskStatus)[keyof typeof WorkTaskStatus]
 
 
 export const MembershipStatus = {

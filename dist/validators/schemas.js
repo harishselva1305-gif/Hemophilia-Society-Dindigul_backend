@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.teamShape = exports.settingsSchema = exports.contactSchema = exports.announcementSchema = exports.pageUpdateSchema = exports.serviceSchema = exports.categorySchema = exports.gallerySchema = exports.eventSchema = exports.manualVerifySchema = exports.verifyPaymentSchema = exports.tokenQuerySchema = exports.upiReferenceSchema = exports.donationCreateSchema = exports.listQuerySchema = exports.memberStatusSchema = exports.memberUpdateSchema = exports.memberCreateSchema = exports.loginSchema = void 0;
+exports.teamShape = exports.settingsSchema = exports.contactSchema = exports.announcementSchema = exports.pageUpdateSchema = exports.serviceSchema = exports.categorySchema = exports.gallerySchema = exports.eventSchema = exports.manualVerifySchema = exports.verifyPaymentSchema = exports.tokenQuerySchema = exports.upiReferenceSchema = exports.donationCreateSchema = exports.listQuerySchema = exports.memberStatusSchema = exports.memberUpdateSchema = exports.memberCreateSchema = exports.workTaskStatusSchema = exports.workTaskSchema = exports.userActiveSchema = exports.teamUserSchema = exports.loginSchema = void 0;
 const zod_1 = require("zod");
 const paramsId = zod_1.z.object({ id: zod_1.z.string().min(1) });
 const emptyQuery = zod_1.z.object({}).passthrough();
@@ -20,6 +20,36 @@ exports.loginSchema = zod_1.z.object({
     }),
     query: emptyQuery,
     params: zod_1.z.object({}),
+});
+exports.teamUserSchema = zod_1.z.object({
+    body: zod_1.z.object({
+        name: zod_1.z.string().trim().min(2).max(120),
+        email: zod_1.z.string().trim().email().max(200),
+        password: zod_1.z.string().min(12).max(200),
+        role: zod_1.z.enum(["RECRUITER", "EMPLOYEE"]),
+    }),
+    query: emptyQuery,
+    params: zod_1.z.object({}),
+});
+exports.userActiveSchema = zod_1.z.object({
+    body: zod_1.z.object({ isActive: zod_1.z.boolean() }),
+    query: emptyQuery,
+    params: paramsId,
+});
+exports.workTaskSchema = zod_1.z.object({
+    body: zod_1.z.object({
+        title: zod_1.z.string().trim().min(3).max(160),
+        description: zod_1.z.string().trim().max(2000).optional().default(""),
+        assigneeId: zod_1.z.string().min(1),
+        dueDate: zod_1.z.string().datetime().optional().or(zod_1.z.literal("")),
+    }),
+    query: emptyQuery,
+    params: zod_1.z.object({}),
+});
+exports.workTaskStatusSchema = zod_1.z.object({
+    body: zod_1.z.object({ status: zod_1.z.enum(["TODO", "IN_PROGRESS", "COMPLETED"]) }),
+    query: emptyQuery,
+    params: paramsId,
 });
 exports.memberCreateSchema = zod_1.z.object({
     body: zod_1.z.object({

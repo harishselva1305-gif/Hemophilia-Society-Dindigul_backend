@@ -9,10 +9,17 @@
 * 🟢 You can import this file directly.
 */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.EventStatus = exports.PaymentMethod = exports.DonationStatus = exports.MembershipStatus = exports.UserRole = void 0;
+exports.EventStatus = exports.PaymentMethod = exports.DonationStatus = exports.MembershipStatus = exports.WorkTaskStatus = exports.UserRole = void 0;
 exports.UserRole = {
     SUPER_ADMIN: 'SUPER_ADMIN',
-    ADMIN: 'ADMIN'
+    ADMIN: 'ADMIN',
+    RECRUITER: 'RECRUITER',
+    EMPLOYEE: 'EMPLOYEE'
+};
+exports.WorkTaskStatus = {
+    TODO: 'TODO',
+    IN_PROGRESS: 'IN_PROGRESS',
+    COMPLETED: 'COMPLETED'
 };
 exports.MembershipStatus = {
     PENDING: 'PENDING',
