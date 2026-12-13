@@ -12,6 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "admin:create": "node scripts/create-admin-account.cjs",
+    "admin:reset-password": "node scripts/reset-admin-password.cjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {
