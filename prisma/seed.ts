@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+﻿import bcrypt from "bcryptjs";
 import type { Prisma } from "../src/generated/prisma/client";
 import { env } from "../src/config/env";
 import { prisma } from "../src/lib/prisma";
@@ -414,10 +414,10 @@ Every Life Matters. Every Effort Counts.`,
       orgNameTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல்",
       taglineEn: "Together for a Better Life",
       taglineTa: "சிறந்த வாழ்க்கைக்காக ஒன்றிணைவோம்",
-      phone: "",
-      email: "",
-      addressEn: "Dindigul, Tamil Nadu, India. The street address is waiting for confirmation by the society.",
-      addressTa: "திண்டுக்கல், தமிழ்நாடு, இந்தியா. தெரு முகவரியை சங்கம் உறுதிசெய்ய வேண்டும்.",
+      phone: "8056512262",
+      email: "dindigulhemophilia@gmail.com",
+      addressEn: "No. 17B, Roman Mission 1st Lane, YMR Patti, Dindigul - 624 001.",
+      addressTa: "No. 17B, Roman Mission 1st Lane, YMR Patti, Dindigul - 624 001.",
       mapEmbedUrl: "https://maps.google.com/maps?q=Dindigul%2C%20Tamil%20Nadu&z=13&output=embed",
       upiId: "",
       staticQrImageUrl: "",
@@ -449,3 +449,4 @@ main()
     await prisma.$disconnect();
     process.exit(1);
   });
+

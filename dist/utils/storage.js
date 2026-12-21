@@ -7,6 +7,7 @@ exports.uploadDir = void 0;
 exports.assertImageFile = assertImageFile;
 exports.storeImage = storeImage;
 exports.assertManagedImageUrl = assertManagedImageUrl;
+exports.storePdf = storePdf;
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const crypto_1 = __importDefault(require("crypto"));
@@ -73,4 +74,15 @@ function detectImage(buf) {
         return "webp";
     }
     return null;
+}
+async function storePdf(file) {
+    if (file.mimetype !== "application/pdf" || file.buffer.subarray(0, 5).toString() !== "%PDF-") {
+        throw new http_1.HttpError(400, "Only valid PDF files are allowed.", "INVALID_FILE");
+    }
+    if (file.size > 20 * 1024 * 1024)
+        throw new http_1.HttpError(400, "PDF files must be 20 MB or smaller.", "FILE_TOO_LARGE");
+    const filename = `${Date.now()}-${crypto_1.default.randomBytes(8).toString("hex")}.pdf`;
+    await fs_1.default.promises.mkdir(exports.uploadDir, { recursive: true });
+    await fs_1.default.promises.writeFile(path_1.default.join(exports.uploadDir, filename), file.buffer);
+    return `/uploads/${filename}`;
 }

@@ -154,11 +154,11 @@ exports.manualVerifySchema = zod_1.z.object({
 exports.eventSchema = zod_1.z.object({
     body: zod_1.z.object({
         titleEn: zod_1.z.string().trim().min(2).max(180),
-        titleTa: zod_1.z.string().trim().min(2).max(180),
+        titleTa: zod_1.z.string().trim().max(180).optional().or(zod_1.z.literal("")),
         descriptionEn: zod_1.z.string().trim().min(2).max(5000),
-        descriptionTa: zod_1.z.string().trim().min(2).max(5000),
+        descriptionTa: zod_1.z.string().trim().max(5000).optional().or(zod_1.z.literal("")),
         locationEn: zod_1.z.string().trim().min(2).max(180),
-        locationTa: zod_1.z.string().trim().min(2).max(180),
+        locationTa: zod_1.z.string().trim().max(180).optional().or(zod_1.z.literal("")),
         eventDate: zod_1.z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Enter a valid date."),
         imageUrl: zod_1.z.string().trim().max(500).optional().or(zod_1.z.literal("")),
         status: zod_1.z.enum(["UPCOMING", "COMPLETED"]),
@@ -193,9 +193,9 @@ exports.serviceSchema = zod_1.z.object({
     body: zod_1.z.object({
         slug: zod_1.z.string().trim().regex(/^[a-z0-9-]+$/).max(80),
         titleEn: zod_1.z.string().trim().min(2).max(180),
-        titleTa: zod_1.z.string().trim().min(2).max(180),
+        titleTa: zod_1.z.string().trim().max(180).optional().or(zod_1.z.literal("")),
         descriptionEn: zod_1.z.string().trim().min(2).max(2000),
-        descriptionTa: zod_1.z.string().trim().min(2).max(2000),
+        descriptionTa: zod_1.z.string().trim().max(2000).optional().or(zod_1.z.literal("")),
         icon: zod_1.z.string().trim().min(2).max(40),
         sortOrder: zod_1.z.number().int().min(0).max(100),
         isPublished: zod_1.z.boolean(),

@@ -1,10 +1,18 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.errorHandler = errorHandler;
 const zod_1 = require("zod");
 const client_1 = require("../generated/prisma/client");
+const multer_1 = __importDefault(require("multer"));
 const http_1 = require("../utils/http");
 function errorHandler(err, _req, res, _next) {
+    if (err instanceof multer_1.default.MulterError) {
+        const message = err.code === "LIMIT_FILE_SIZE" ? "The selected file is too large. PDFs can be up to 20 MB and images up to 5 MB." : "The upload could not be processed.";
+        return res.status(400).json({ error: { code: err.code, message } });
+    }
     if (err instanceof zod_1.ZodError) {
         return res.status(400).json({
             error: { code: "VALIDATION", message: "Please check the submitted information.", details: err.flatten() },

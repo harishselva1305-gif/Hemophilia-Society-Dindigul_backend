@@ -28,6 +28,7 @@ import {
   updatePage,
   updateSettings,
   uploadImage,
+  uploadPdf,
 } from "../controllers/contentController";
 import {
   getDonation,
@@ -164,5 +165,6 @@ router.get("/recruiter/dashboard", requireAuth, requireRoles("ADMIN", "SUPER_ADM
 router.get("/employee/dashboard", requireAuth, requireRoles("EMPLOYEE"), employeeDashboard);
 router.patch("/employee/tasks/:id", requireAuth, requireRoles("EMPLOYEE"), validate(workTaskStatusSchema), updateOwnWorkTask);
 router.post("/uploads", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN", "RECRUITER"), upload.single("image"), uploadImage);
+router.post("/uploads/pdf", requireAuth, requireRoles("ADMIN", "SUPER_ADMIN"), upload.single("file"), uploadPdf);
 
 export default router;

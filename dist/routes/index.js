@@ -73,4 +73,5 @@ router.get("/recruiter/dashboard", auth_1.requireAuth, (0, auth_2.requireRoles)(
 router.get("/employee/dashboard", auth_1.requireAuth, (0, auth_2.requireRoles)("EMPLOYEE"), portalController_1.employeeDashboard);
 router.patch("/employee/tasks/:id", auth_1.requireAuth, (0, auth_2.requireRoles)("EMPLOYEE"), (0, validate_1.validate)(schemas_1.workTaskStatusSchema), portalController_1.updateOwnWorkTask);
 router.post("/uploads", auth_1.requireAuth, (0, auth_2.requireRoles)("ADMIN", "SUPER_ADMIN", "RECRUITER"), upload_1.upload.single("image"), contentController_1.uploadImage);
+router.post("/uploads/pdf", auth_1.requireAuth, (0, auth_2.requireRoles)("ADMIN", "SUPER_ADMIN"), upload_1.upload.single("file"), contentController_1.uploadPdf);
 exports.default = router;

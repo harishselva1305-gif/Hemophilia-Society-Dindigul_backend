@@ -7,5 +7,5 @@ exports.upload = void 0;
 const multer_1 = __importDefault(require("multer"));
 exports.upload = (0, multer_1.default)({
     storage: multer_1.default.memoryStorage(),
-    limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    limits: { fileSize: 20 * 1024 * 1024, files: 1 },
 });

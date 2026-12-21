@@ -71,3 +71,14 @@ function detectImage(buf: Buffer): "jpg" | "png" | "webp" | null {
   }
   return null;
 }
+
+export async function storePdf(file: Express.Multer.File) {
+  if (file.mimetype !== "application/pdf" || file.buffer.subarray(0, 5).toString() !== "%PDF-") {
+    throw new HttpError(400, "Only valid PDF files are allowed.", "INVALID_FILE");
+  }
+  if (file.size > 20 * 1024 * 1024) throw new HttpError(400, "PDF files must be 20 MB or smaller.", "FILE_TOO_LARGE");
+  const filename = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}.pdf`;
+  await fs.promises.mkdir(uploadDir, { recursive: true });
+  await fs.promises.writeFile(path.join(uploadDir, filename), file.buffer);
+  return `/uploads/${filename}`;
+}

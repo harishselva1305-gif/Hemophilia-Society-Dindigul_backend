@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.listAudit = exports.dashboard = exports.uploadImage = exports.updateSettings = exports.getSettings = exports.markContactRead = exports.listContact = exports.createContact = exports.deleteAnnouncement = exports.saveAnnouncement = exports.listAnnouncements = exports.deleteService = exports.saveService = exports.listServices = exports.updatePage = exports.getPage = exports.listPages = exports.deleteCategory = exports.createCategory = exports.deleteGalleryImage = exports.createGalleryImage = exports.listGallery = exports.deleteEvent = exports.saveEvent = exports.getEvent = exports.listEvents = exports.bootstrap = void 0;
+exports.listAudit = exports.dashboard = exports.uploadPdf = exports.uploadImage = exports.updateSettings = exports.getSettings = exports.markContactRead = exports.listContact = exports.createContact = exports.deleteAnnouncement = exports.saveAnnouncement = exports.listAnnouncements = exports.deleteService = exports.saveService = exports.listServices = exports.updatePage = exports.getPage = exports.listPages = exports.deleteCategory = exports.createCategory = exports.deleteGalleryImage = exports.createGalleryImage = exports.listGallery = exports.deleteEvent = exports.saveEvent = exports.getEvent = exports.listEvents = exports.bootstrap = void 0;
 const env_1 = require("../config/env");
 const prisma_1 = require("../lib/prisma");
 const donationService_1 = require("../services/donationService");
@@ -18,7 +18,7 @@ exports.bootstrap = (0, http_1.asyncHandler)(async (_req, res) => {
             take: 6,
         }),
         prisma_1.prisma.announcement.findMany({ where: { isPublished: true }, orderBy: { publishedAt: "desc" }, take: 4 }),
-        prisma_1.prisma.galleryImage.findMany({ include: { category: true }, orderBy: { createdAt: "desc" }, take: 8 }),
+        prisma_1.prisma.galleryImage.findMany({ include: { category: true }, orderBy: { createdAt: "desc" } }),
         prisma_1.prisma.page.findMany(),
         prisma_1.prisma.member.count({ where: { status: "APPROVED" } }),
         prisma_1.prisma.event.count({ where: { isPublished: true, status: "COMPLETED" } }),
@@ -63,11 +63,11 @@ exports.saveEvent = (0, http_1.asyncHandler)(async (req, res) => {
     (0, storage_1.assertManagedImageUrl)(body.imageUrl || "");
     const data = {
         titleEn: body.titleEn,
-        titleTa: body.titleTa,
+        titleTa: body.titleTa || body.titleEn,
         descriptionEn: body.descriptionEn,
-        descriptionTa: body.descriptionTa,
+        descriptionTa: body.descriptionTa || body.descriptionEn,
         locationEn: body.locationEn,
-        locationTa: body.locationTa,
+        locationTa: body.locationTa || body.locationEn,
         eventDate: new Date(body.eventDate),
         imageUrl: body.imageUrl || null,
         status: body.status,
@@ -135,17 +135,40 @@ exports.listPages = (0, http_1.asyncHandler)(async (_req, res) => {
 });
 exports.getPage = (0, http_1.asyncHandler)(async (req, res) => {
     const page = await prisma_1.prisma.page.findUnique({ where: { slug: req.params.id } });
-    const byId = page ?? (await prisma_1.prisma.page.findUnique({ where: { id: req.params.id } }));
+    let byId = page ?? (await prisma_1.prisma.page.findUnique({ where: { id: req.params.id } }));
+    if (!byId && req.params.id === "about") {
+        byId = await prisma_1.prisma.page.upsert({
+            where: { slug: "about" },
+            update: {},
+            create: {
+                slug: "about",
+                titleEn: "About Hemophilia Society Dindigul",
+                titleTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல் பற்றி",
+                bodyEn: "Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with hemophilia and other bleeding disorders. We work to support timely medical care, share reliable information, promote education, and build an understanding community.",
+                bodyTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல் (HSD), ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு கோளாறுகளுடன் வாழ்பவர்களின் வாழ்க்கைத் தரத்தை மேம்படுத்தும் பதிவு செய்யப்பட்ட இலாப நோக்கமற்ற அமைப்பாகும். சரியான நேரத்தில் மருத்துவ உதவி, நம்பகமான தகவல், கல்வி மற்றும் ஆதரவான சமூகத்தை உருவாக்க நாங்கள் செயல்படுகிறோம்.",
+                extra: {},
+            },
+        });
+    }
     if (!byId)
         throw new http_1.HttpError(404, "Page not found.", "NOT_FOUND");
     res.json({ data: byId });
 });
 exports.updatePage = (0, http_1.asyncHandler)(async (req, res) => {
     const body = req.body;
-    const page = await prisma_1.prisma.page.update({
-        where: { id: req.params.id },
-        data: { titleEn: body.titleEn, titleTa: body.titleTa, bodyEn: body.bodyEn, bodyTa: body.bodyTa, extra: body.extra },
-    });
+    const data = { titleEn: body.titleEn, titleTa: body.titleTa, bodyEn: body.bodyEn, bodyTa: body.bodyTa, extra: body.extra };
+    const existing = await prisma_1.prisma.page.findUnique({ where: { id: req.params.id } });
+    const page = existing
+        ? await prisma_1.prisma.page.update({ where: { id: existing.id }, data })
+        : req.params.id === "about"
+            ? await prisma_1.prisma.page.upsert({
+                where: { slug: "about" },
+                update: data,
+                create: { slug: "about", ...data },
+            })
+            : null;
+    if (!page)
+        throw new http_1.HttpError(404, "Page not found.", "NOT_FOUND");
     await (0, audit_1.writeAudit)({ userId: req.user?.id, action: "page.update", entity: "page", entityId: page.id });
     res.json({ data: page });
 });
@@ -244,6 +267,12 @@ exports.uploadImage = (0, http_1.asyncHandler)(async (req, res) => {
     if (!req.file)
         throw new http_1.HttpError(400, "Choose an image to upload.", "FILE_REQUIRED");
     const url = await (0, storage_1.storeImage)(req.file);
+    res.status(201).json({ data: { url } });
+});
+exports.uploadPdf = (0, http_1.asyncHandler)(async (req, res) => {
+    if (!req.file)
+        throw new http_1.HttpError(400, "Choose a PDF to upload.", "FILE_REQUIRED");
+    const url = await (0, storage_1.storePdf)(req.file);
     res.status(201).json({ data: { url } });
 });
 exports.dashboard = (0, http_1.asyncHandler)(async (_req, res) => {

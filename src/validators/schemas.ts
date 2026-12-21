@@ -168,11 +168,11 @@ export const manualVerifySchema = z.object({
 export const eventSchema = z.object({
   body: z.object({
     titleEn: z.string().trim().min(2).max(180),
-    titleTa: z.string().trim().min(2).max(180),
+    titleTa: z.string().trim().max(180).optional().or(z.literal("")),
     descriptionEn: z.string().trim().min(2).max(5000),
-    descriptionTa: z.string().trim().min(2).max(5000),
+    descriptionTa: z.string().trim().max(5000).optional().or(z.literal("")),
     locationEn: z.string().trim().min(2).max(180),
-    locationTa: z.string().trim().min(2).max(180),
+    locationTa: z.string().trim().max(180).optional().or(z.literal("")),
     eventDate: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Enter a valid date."),
     imageUrl: z.string().trim().max(500).optional().or(z.literal("")),
     status: z.enum(["UPCOMING", "COMPLETED"]),
@@ -210,9 +210,9 @@ export const serviceSchema = z.object({
   body: z.object({
     slug: z.string().trim().regex(/^[a-z0-9-]+$/).max(80),
     titleEn: z.string().trim().min(2).max(180),
-    titleTa: z.string().trim().min(2).max(180),
+    titleTa: z.string().trim().max(180).optional().or(z.literal("")),
     descriptionEn: z.string().trim().min(2).max(2000),
-    descriptionTa: z.string().trim().min(2).max(2000),
+    descriptionTa: z.string().trim().max(2000).optional().or(z.literal("")),
     icon: z.string().trim().min(2).max(40),
     sortOrder: z.number().int().min(0).max(100),
     isPublished: z.boolean(),

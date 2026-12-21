@@ -6,7 +6,7 @@ import { donationListSelect } from "../services/donationService";
 import { writeAudit } from "../utils/audit";
 import { asyncHandler, HttpError } from "../utils/http";
 import { sendMail } from "../utils/mailer";
-import { assertManagedImageUrl, storeImage } from "../utils/storage";
+import { assertManagedImageUrl, storeImage, storePdf } from "../utils/storage";
 
 export const bootstrap = asyncHandler(async (_req: Request, res: Response) => {
   const [settings, services, events, announcements, gallery, pages, approvedMembers, completedEvents, upcomingEvents, galleryImages] = await Promise.all([
@@ -75,11 +75,11 @@ export const saveEvent = asyncHandler(async (req: Request, res: Response) => {
   assertManagedImageUrl(body.imageUrl || "");
   const data = {
     titleEn: body.titleEn,
-    titleTa: body.titleTa,
+    titleTa: body.titleTa || body.titleEn,
     descriptionEn: body.descriptionEn,
-    descriptionTa: body.descriptionTa,
+    descriptionTa: body.descriptionTa || body.descriptionEn,
     locationEn: body.locationEn,
-    locationTa: body.locationTa,
+    locationTa: body.locationTa || body.locationEn,
     eventDate: new Date(body.eventDate),
     imageUrl: body.imageUrl || null,
     status: body.status,
@@ -162,17 +162,39 @@ export const listPages = asyncHandler(async (_req: Request, res: Response) => {
 
 export const getPage = asyncHandler(async (req: Request, res: Response) => {
   const page = await prisma.page.findUnique({ where: { slug: req.params.id } });
-  const byId = page ?? (await prisma.page.findUnique({ where: { id: req.params.id } }));
+  let byId = page ?? (await prisma.page.findUnique({ where: { id: req.params.id } }));
+  if (!byId && req.params.id === "about") {
+    byId = await prisma.page.upsert({
+      where: { slug: "about" },
+      update: {},
+      create: {
+        slug: "about",
+        titleEn: "About Hemophilia Society Dindigul",
+        titleTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல் பற்றி",
+        bodyEn: "Hemophilia Society Dindigul (HSD) is a registered non-profit organization committed to improving the quality of life of people living with hemophilia and other bleeding disorders. We work to support timely medical care, share reliable information, promote education, and build an understanding community.",
+        bodyTa: "ஹீமோபிலியா சங்கம் திண்டுக்கல் (HSD), ஹீமோபிலியா மற்றும் பிற இரத்தப்போக்கு கோளாறுகளுடன் வாழ்பவர்களின் வாழ்க்கைத் தரத்தை மேம்படுத்தும் பதிவு செய்யப்பட்ட இலாப நோக்கமற்ற அமைப்பாகும். சரியான நேரத்தில் மருத்துவ உதவி, நம்பகமான தகவல், கல்வி மற்றும் ஆதரவான சமூகத்தை உருவாக்க நாங்கள் செயல்படுகிறோம்.",
+        extra: {},
+      },
+    });
+  }
   if (!byId) throw new HttpError(404, "Page not found.", "NOT_FOUND");
   res.json({ data: byId });
 });
 
 export const updatePage = asyncHandler(async (req: Request, res: Response) => {
   const body = req.body as { titleEn: string; titleTa: string; bodyEn: string; bodyTa: string; extra?: Prisma.InputJsonValue };
-  const page = await prisma.page.update({
-    where: { id: req.params.id },
-    data: { titleEn: body.titleEn, titleTa: body.titleTa, bodyEn: body.bodyEn, bodyTa: body.bodyTa, extra: body.extra },
-  });
+  const data = { titleEn: body.titleEn, titleTa: body.titleTa, bodyEn: body.bodyEn, bodyTa: body.bodyTa, extra: body.extra };
+  const existing = await prisma.page.findUnique({ where: { id: req.params.id } });
+  const page = existing
+    ? await prisma.page.update({ where: { id: existing.id }, data })
+    : req.params.id === "about"
+      ? await prisma.page.upsert({
+          where: { slug: "about" },
+          update: data,
+          create: { slug: "about", ...data },
+        })
+      : null;
+  if (!page) throw new HttpError(404, "Page not found.", "NOT_FOUND");
   await writeAudit({ userId: req.user?.id, action: "page.update", entity: "page", entityId: page.id });
   res.json({ data: page });
 });
@@ -287,6 +309,12 @@ export const updateSettings = asyncHandler(async (req: Request, res: Response) =
 export const uploadImage = asyncHandler(async (req: Request, res: Response) => {
   if (!req.file) throw new HttpError(400, "Choose an image to upload.", "FILE_REQUIRED");
   const url = await storeImage(req.file);
+  res.status(201).json({ data: { url } });
+});
+
+export const uploadPdf = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.file) throw new HttpError(400, "Choose a PDF to upload.", "FILE_REQUIRED");
+  const url = await storePdf(req.file);
   res.status(201).json({ data: { url } });
 });
 
